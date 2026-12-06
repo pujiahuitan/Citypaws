@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
   <title>CityPaws 時光貓跡</title>
   <link rel="preload" href="assets/ui/Background.png" as="image">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
+  <link href="vendor/fonts.css" rel="stylesheet">
+  <script src="vendor/react.production.min.js" crossorigin="anonymous"></script>
+  <script src="vendor/react-dom.production.min.js" crossorigin="anonymous"></script>
+  <script src="vendor/babel.min.js" crossorigin="anonymous"></script>
   <style>
   /* 華康正顏楷體（繁中）：頁面用到的字做成小字型檔；使用者自己打的字（名字、留言）如果不在裡面，才會載入完整字型 */
   @font-face{font-family:CPKai;src:url('assets/fonts/cp-kai-w7-subset.woff2') format('woff2');font-weight:100 700;font-display:swap;}
@@ -5259,9 +5259,9 @@
   </div>
 </div><!-- /#app -->
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <!-- 繁簡轉換（OpenCC）：選「简体」時把畫面上的繁體字即時轉成簡體 -->
-<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="vendor/html2canvas.min.js"></script>
 <script type="text/babel">
 (function(){
 const {useState,useRef,useEffect} = React;
