@@ -1,0 +1,12 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Create a vertical promotional poster for the mobile app 'CityPaws 時光貓跡', in exactly the same hand-drawn watercolor sketch style as the reference image: warm cream/sepia palette, brick-red accents (#B94A3A), sage green accents. The same orange-and-white cat mascot Lucky (white sailor cap reading MEMO, red bow tie, waiter outfit) is walking cheerfully along a retro Hong Kong street at golden hour, holding a little map, with a green double-decker tram, old tong lau buildings, neon shop signs and a red map pin with a dashed walking route. Keep the 'CityPaws 時光貓跡' hand-lettered logo at the top in brick red. Leave clean space at the bottom for a slogan. No other text.",
+  "refs": [
+    "assets/onboarding/hm1.jpg"
+  ],
+  "aspect": "9:16",
+  "files": [
+    "/home/user/Citypaws/promo/output/test-poster-01.png"
+  ],
+  "description": ""
+}
