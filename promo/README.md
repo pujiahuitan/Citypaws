@@ -34,3 +34,9 @@ python3 promo/scripts/fal_gen.py --name poster-01 \
   录制时只在浏览器里把试玩路线第一站换成 西港城（套用理大的位置和手绘路线），仓库里的 App 代码没有改动。
 - 手机段落背景：`promo/user/bg-street.webp`
 - 剪辑：`python3 promo/scripts/build_promo_v2.py`（顺序、截取时间、倍速、字幕都在 `main()` 里）
+
+### 牛肉治美食卡修正
+录屏里西港城的美食卡会先闪出错误的「華篤治 / 傳世」混合卡（演示版 index_wm 把 polyu 数据改成西港城留下的问题）。
+`promo/scripts/make_beef_card.py` 用用户提供的 `promo/user/cards/beef-front.webp` / `beef-back.webp`，
+以录屏中正确卡片那一帧作底，合成「弹出 → 正面 → 翻面 → 背面」片段 `promo/video/screens/beef-card-flip.mp4`，
+v2 的 03 段在 63.85s 处接入该片段。

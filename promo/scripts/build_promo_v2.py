@@ -17,6 +17,7 @@ B.BUILD = BUILD
 B.RAW = os.path.join(V, "screens", "app-flow-westernmarket.mp4")
 UP = os.path.join(ROOT, "promo", "user", "宣传30s_1080p.mp4")
 SRC = UP if os.path.exists(UP) else os.path.join(ROOT, "promo", "user", "宣传30s.mp4")
+BEEF = os.path.join(V, "screens", "beef-card-flip.mp4")
 ENC = ["-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p"]
 
 def film(name, parts, hold=0.0):
@@ -29,9 +30,14 @@ def film(name, parts, hold=0.0):
     ff("-i", SRC, "-filter_complex", ";".join(fl), "-map", "[o]", *ENC, out)
     return out
 
-def phone(name, parts, num, title, sub, bg, frame, mask):
-    """手机段落：背景缓慢推近，手机从下方滑入（ease-out），字幕从左滑入。"""
+def phone(name, parts, num, title, sub, bg, frame, mask, extra=None):
+    """手机段落：背景缓慢推近，手机从下方滑入（ease-out），字幕从左滑入。extra：接在录屏后的补拍画面。"""
     scr = B.raw_cut(name, parts); cap = B.caption(num, title, sub, name)
+    if extra:
+        joined = os.path.join(BUILD, f"scr_{name}_x.mp4")
+        ff("-i", scr, "-i", extra, "-filter_complex", f"[0:v]fps={FPS},setsar=1[a];[1:v]fps={FPS},setsar=1[b];[a][b]concat=n=2:v=1:a=0[o]",
+           "-map", "[o]", "-c:v", "libx264", "-crf", "14", "-preset", "fast", "-pix_fmt", "yuv420p", joined)
+        scr = joined
     out = os.path.join(BUILD, f"seg_{name}.mp4"); d = dur(scr)
     ease = "(1-pow(max(0\\,1-t/0.7)\\,3))"
     fc = (f"[0:v]scale={int(W*1.04)}:-1,zoompan=z='1+0.03*on/({d}*{FPS})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS}[bg];"
@@ -52,7 +58,9 @@ def main():
         (film("f2", [(6.0, 11.9, 1.0)]), "zoomin"),
         (phone("u2", [(25.3, 28.3, 1.0), (28.3, 45.5, 5.0), (45.5, 47.5, 1.0)], "02", "發現身邊錨點", "Lucky 陪你走進老街小巷", bg, frame, mask), "smoothup"),
         (film("f3", [(11.95, 12.55, 0.5)]), "zoomin"),
-        (phone("u3", [(47.6, 50.0, 1.0), (50.0, 63.4, 4.0), (63.4, 68.0, 1.0)], "03", "解鎖地點往事", "聽故事，收集傳世美食卡", bg, frame, mask), "smoothup"),
+        # 美食卡：录屏里先闪出错误的「華篤治」卡，改接用户提供的牛肉治卡（正面→翻面→背面），见 make_beef_card.py
+        (phone("u3", [(47.6, 50.0, 1.0), (50.0, 63.4, 4.0), (63.4, 63.85, 1.0)], "03", "解鎖地點往事", "聽故事，收集傳世美食卡", bg, frame, mask,
+               extra=BEEF), "smoothup"),
         (film("f4", [(3.0, 5.0, 1.0)]), "zoomin"),
         (phone("u4", [(75.6, 77.6, 1.0), (77.7, 84.8, 1.8), (84.8, 96.4, 4.0), (96.4, 98.6, 1.0)], "04", "合照打卡留言", "留下屬於你的城市記憶", bg, frame, mask), "smoothup"),
         (film("f5", [(5.0, 6.0, 0.7), (12.6, 21.0, 1.0)]), "zoomin"),
