@@ -195,7 +195,7 @@ COPY = [
 # ---------------- 主手机布局（cx, cy, 高, 倾角） ----------------
 BASE = 960
 def lay_main(i, lt, d):
-    if i == 0: return (960, 760, 900, 0)
+    if i == 0: return (850, 760, 900, 0)
     if i == 1: return (520, 560, BASE, 0)
     if i == 2: return (1360, 560, BASE, 0)
     if i == 3:                                           # 推近到故事卡，下一段直接从推近状态移走
@@ -262,7 +262,7 @@ class Mid:
         # 开场：两侧手机，转场时收回主手机背后
         if t < T[1] + TB:
             k = eio((t - (T[1] - TA)) / (TA + TB)); rise = 160 * (1 - eo((t - T[0] - 0.1) / 0.8, 4))
-            for (cx, ang, key) in [(500, 24, "36.0"), (1420, -24, "66.8")]:
+            for (cx, ang, key) in [(1230, -20, "66.8")]:
                 im = Image.open(os.path.join(BD, f"k_{key}.png")).convert("RGB") if not hasattr(self, "k" + key) else getattr(self, "k" + key)
                 setattr(self, "k" + key, im)
                 lay = lerp((cx, 800 + rise, 800, ang), (ml[0], ml[1], ml[2] * 0.92, 0), k)
