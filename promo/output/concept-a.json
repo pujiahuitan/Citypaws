@@ -1,0 +1,13 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Wide horizontal spot illustration for a presentation board, NO text, NO letters anywhere. Hand-drawn watercolor and pencil style exactly like the reference images, with the same orange-and-white cat mascot Lucky (white sailor cap with MEMO, red bow tie, white chef/waiter jacket). Background must be a flat plain warm cream color #FEF7E4 with edges softly fading into it, no frame, no border, lots of breathing room. Composition left to right as a gentle dashed walking path: (1) a person's feet walking on a sidewalk past an old Hong Kong tong lau shopfront, a small red map pin pops up with a sparkle nearby — discovering a place by accident; (2) in the center Lucky sits holding an open storybook, a sepia memory scene of an old cha chaan teng and a vintage tram drifts out of the pages like a dream bubble; (3) on the right a little cork board with a few colorful sticky notes and polaroid photos left by other travelers, one note has a tiny paw print. Palette: cream, warm yellow #F5C84B accents, brick red #B94A3A, sage green #5A6E4A, soft brown linework. Cute, cozy, airy, minimal.",
+  "refs": [
+    "assets/onboarding/hm1.jpg",
+    "/tmp/claude-0/s/540168088166/scratchpad/ipref.png"
+  ],
+  "aspect": "16:9",
+  "files": [
+    "/home/user/Citypaws/promo/output/concept-a.png"
+  ],
+  "description": ""
+}

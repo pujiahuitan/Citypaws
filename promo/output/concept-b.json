@@ -1,0 +1,13 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Wide horizontal spot illustration for a presentation board, NO text, NO letters. Soft hand-drawn watercolor sketch style matching the reference images. Plain flat warm cream background #FEF7E4, vignette edges dissolve into the background, no border. Scene: the cat mascot Lucky (orange and white, white sailor cap with MEMO, red bow tie, white jacket) happily leads the way on a winding dashed path through a miniature retro Hong Kong street corner (tong lau buildings, a green double-decker tram, a hanging shop sign with no characters). Along the path float three small icons in rounded bubbles: a glowing red location pin, an open old storybook, and a sticky note with a heart. Warm yellow #F5C84B highlights, brick red #B94A3A accents, sage green. Cozy, cute, airy, lots of empty space.",
+  "refs": [
+    "assets/onboarding/hm1.jpg",
+    "/tmp/claude-0/s/540168088166/scratchpad/ipref.png"
+  ],
+  "aspect": "16:9",
+  "files": [
+    "/home/user/Citypaws/promo/output/concept-b.png"
+  ],
+  "description": ""
+}
