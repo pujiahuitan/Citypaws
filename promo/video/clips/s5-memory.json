@@ -1,0 +1,9 @@
+{
+  "model": "bytedance/seedance-2.0/image-to-video",
+  "prompt": "The cat mascot takes a big happy bite of the pineapple bun, crumbs and golden sparkles float in the air, it closes its eyes in delight. The sepia vintage-photo background slowly blooms into warm watercolor color as if a memory comes alive. Very slow camera push-in. Gentle hand-drawn watercolor 2D animation, keep the exact illustration style and character design of the first frame, smooth cinematic camera, cozy product-commercial feel, no text appears.",
+  "image": "promo/video/keyframes/kf3-memory.png",
+  "end": null,
+  "duration": "5",
+  "resolution": "1080p",
+  "seed": 1319952580
+}

@@ -1,0 +1,9 @@
+{
+  "model": "bytedance/seedance-2.0/image-to-video",
+  "prompt": "Slow cinematic push-in down the golden-hour street. The green tram glides gently past in the background, sunlight flickers, leaves sway, a few birds fly across the sky. The cat mascot waves its paw at the viewer and bobs happily with a little hop. Gentle hand-drawn watercolor 2D animation, keep the exact illustration style and character design of the first frame, smooth cinematic camera, cozy product-commercial feel, no text appears.",
+  "image": "promo/video/keyframes/kf1-opening.png",
+  "end": null,
+  "duration": "5",
+  "resolution": "1080p",
+  "seed": 1489269885
+}

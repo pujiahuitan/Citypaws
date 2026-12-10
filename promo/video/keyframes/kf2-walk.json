@@ -1,0 +1,13 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Low-angle medium shot on an old Hong Kong sidewalk: the cat mascot walks cheerfully forward and looks back over its shoulder at the viewer, beckoning with its paw to follow. A glowing red map pin floats a little ahead above the path, faint dashed walking route on the ground, tram and shopfronts softly blurred behind. Hand-drawn watercolor and soft pencil storybook illustration exactly in the style of the reference images, warm cream and golden palette, brick red #B94A3A and sage green accents. The cat is EXACTLY the mascot from reference image 1: chunky round head, white face with orange-brown patches on top of head and around eyes, big star-sparkle eyes, white folded paper sailor hat with MEMO, big red bow tie, white chef jacket with red buttons, short stubby legs, striped orange tail. No text, no letters, no signs with characters. Cinematic 16:9 composition.",
+  "refs": [
+    "promo/refs/lucky-final.png",
+    "assets/onboarding/hm1.jpg"
+  ],
+  "aspect": "16:9",
+  "files": [
+    "/home/user/Citypaws/promo/output/kf2-walk.png"
+  ],
+  "description": ""
+}

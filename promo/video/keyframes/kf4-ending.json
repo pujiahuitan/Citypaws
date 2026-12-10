@@ -1,0 +1,13 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Cozy interior of a small Hong Kong cha chaan teng owned by the cat mascot: green booth seats, round tables, black and white mosaic floor tiles, a cork board full of sticky notes and polaroid photos on the wall, milk tea and pineapple buns on the counter, warm afternoon light. The cat mascot stands behind the counter on the right side waving at the viewer. Left half of the frame calmer with soft space. Hand-drawn watercolor and soft pencil storybook illustration exactly in the style of the reference images, warm cream and golden palette, brick red #B94A3A and sage green accents. The cat is EXACTLY the mascot from reference image 1: chunky round head, white face with orange-brown patches on top of head and around eyes, big star-sparkle eyes, white folded paper sailor hat with MEMO, big red bow tie, white chef jacket with red buttons, short stubby legs, striped orange tail. No text, no letters, no signs with characters. Cinematic 16:9 composition.",
+  "refs": [
+    "promo/refs/lucky-final.png",
+    "assets/onboarding/hm1.jpg"
+  ],
+  "aspect": "16:9",
+  "files": [
+    "/home/user/Citypaws/promo/output/kf4-ending.png"
+  ],
+  "description": ""
+}

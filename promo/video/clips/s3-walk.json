@@ -1,0 +1,9 @@
+{
+  "model": "bytedance/seedance-2.0/image-to-video",
+  "prompt": "Tracking shot following the cat mascot as it walks forward along the sidewalk with a bouncy step, glancing back and beckoning the viewer to follow. The red map pin ahead pulses and bounces softly, the dashed route draws itself forward on the ground, the tram rolls by in the background. Gentle hand-drawn watercolor 2D animation, keep the exact illustration style and character design of the first frame, smooth cinematic camera, cozy product-commercial feel, no text appears.",
+  "image": "promo/video/keyframes/kf2-walk.png",
+  "end": null,
+  "duration": "5",
+  "resolution": "1080p",
+  "seed": 1251301012
+}

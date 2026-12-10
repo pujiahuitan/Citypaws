@@ -12,3 +12,15 @@ python3 promo/scripts/fal_gen.py --name poster-01 \
 - `--ref` 可多次传入，作为 Lucky 形象/画风参考
 - `--aspect` 如 `9:16`、`1:1`、`4:5`、`16:9`
 - 输出在 `promo/output/<name>.png`，同名 `.json` 记录 prompt 与参数
+
+## 宣传视频（Seedance 2.0 + App 真实录屏）
+
+成片：`promo/video/CityPaws_promo_16x9.mp4`（1920×1080，约 65 秒，含配乐）
+
+| 步骤 | 脚本 / 产物 |
+|---|---|
+| 1. Seedance 首帧 | `promo/video/keyframes.sh` → `promo/video/keyframes/` |
+| 2. Seedance 图生视频（`bytedance/seedance-2.0/image-to-video`） | `promo/video/clips.sh`、`promo/scripts/fal_video.py` → `promo/video/clips/` |
+| 3. App 录屏 | 部署版（citypaws-rho.vercel.app，与分支 claude/adoring-goodall-wgsr2c 相同）本地运行后用 Playwright 逐帧录制 → `promo/video/screens/app-flow-raw.mp4`（时间点见 `app-flow-marks.json`） |
+| 4. 配乐（ElevenLabs Music） | `promo/scripts/fal_music.py` → `promo/video/audio/bgm.mp3` |
+| 5. 剪辑合成 | `python3 promo/scripts/build_promo.py`（字幕、手机样机、转场都在这里改） |

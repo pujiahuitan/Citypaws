@@ -1,0 +1,10 @@
+{
+  "model": "fal-ai/nano-banana-pro",
+  "prompt": "Smartphone photo, eye-level, of a red brick university campus building in Hong Kong with tall vertical brick fins and lush green climbing plants, a wide pedestrian plaza in front, a few blurred students walking, bright natural afternoon daylight, realistic, slight phone-camera look, no text, no logos.",
+  "refs": [],
+  "aspect": "3:4",
+  "files": [
+    "/home/user/Citypaws/promo/output/camfeed.png"
+  ],
+  "description": ""
+}

@@ -1,0 +1,9 @@
+{
+  "model": "bytedance/seedance-2.0/image-to-video",
+  "prompt": "Warm afternoon light in the cozy cha chaan teng, steam rises from the milk tea, sticky notes on the cork board flutter gently, dust motes glow in the sunbeams. The cat mascot waves at the viewer with a big smile and tilts its head. Slow gentle dolly in. Gentle hand-drawn watercolor 2D animation, keep the exact illustration style and character design of the first frame, smooth cinematic camera, cozy product-commercial feel, no text appears.",
+  "image": "promo/video/keyframes/kf4-ending.png",
+  "end": null,
+  "duration": "6",
+  "resolution": "1080p",
+  "seed": 1066099222
+}

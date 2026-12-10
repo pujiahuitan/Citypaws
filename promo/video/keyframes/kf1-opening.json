@@ -1,0 +1,13 @@
+{
+  "model": "fal-ai/nano-banana-pro/edit",
+  "prompt": "Wide establishing shot of a nostalgic Hong Kong street at golden hour: old tong lau buildings with balconies, a green double-decker tram, blank hanging shop signboards, warm sunlight and soft haze. In the middle of the street the small cat mascot stands and waves at the viewer with one paw, holding a big spoon in the other. Generous empty sky at the top. Hand-drawn watercolor and soft pencil storybook illustration exactly in the style of the reference images, warm cream and golden palette, brick red #B94A3A and sage green accents. The cat is EXACTLY the mascot from reference image 1: chunky round head, white face with orange-brown patches on top of head and around eyes, big star-sparkle eyes, white folded paper sailor hat with MEMO, big red bow tie, white chef jacket with red buttons, short stubby legs, striped orange tail. No text, no letters, no signs with characters. Cinematic 16:9 composition.",
+  "refs": [
+    "promo/refs/lucky-final.png",
+    "assets/onboarding/hm1.jpg"
+  ],
+  "aspect": "16:9",
+  "files": [
+    "/home/user/Citypaws/promo/output/kf1-opening.png"
+  ],
+  "description": ""
+}

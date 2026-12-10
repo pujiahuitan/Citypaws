@@ -1,0 +1,12 @@
+#!/bin/bash
+# 生成 Seedance 首帧（16:9），参考 Lucky 定稿 + 引导页画风
+cd "$(dirname "$0")/../.."
+REF="--ref promo/refs/lucky-final.png --ref assets/onboarding/hm1.jpg"
+STYLE="Hand-drawn watercolor and soft pencil storybook illustration exactly in the style of the reference images, warm cream and golden palette, brick red #B94A3A and sage green accents. The cat is EXACTLY the mascot from reference image 1: chunky round head, white face with orange-brown patches on top of head and around eyes, big star-sparkle eyes, white folded paper sailor hat with MEMO, big red bow tie, white chef jacket with red buttons, short stubby legs, striped orange tail. No text, no letters, no signs with characters. Cinematic 16:9 composition."
+gen(){ python3 promo/scripts/fal_gen.py --name "$1" --aspect 16:9 $REF --prompt "$2 $STYLE" > /dev/null 2>&1 && mv promo/output/$1.png promo/output/$1.json promo/video/keyframes/ ; }
+gen kf1-opening "Wide establishing shot of a nostalgic Hong Kong street at golden hour: old tong lau buildings with balconies, a green double-decker tram, blank hanging shop signboards, warm sunlight and soft haze. In the middle of the street the small cat mascot stands and waves at the viewer with one paw, holding a big spoon in the other. Generous empty sky at the top." &
+gen kf2-walk "Low-angle medium shot on an old Hong Kong sidewalk: the cat mascot walks cheerfully forward and looks back over its shoulder at the viewer, beckoning with its paw to follow. A glowing red map pin floats a little ahead above the path, faint dashed walking route on the ground, tram and shopfronts softly blurred behind." &
+gen kf3-memory "The cat mascot sits on the steps in front of a 1960s modernist college building (long horizontal ribbon windows, concrete, small clock tower), happily eating a pineapple bun with butter. The building and background are rendered like a faded sepia vintage photograph turning into warm watercolor, nostalgic, dreamy light, crumbs and sparkles." &
+gen kf4-ending "Cozy interior of a small Hong Kong cha chaan teng owned by the cat mascot: green booth seats, round tables, black and white mosaic floor tiles, a cork board full of sticky notes and polaroid photos on the wall, milk tea and pineapple buns on the counter, warm afternoon light. The cat mascot stands behind the counter on the right side waving at the viewer. Left half of the frame calmer with soft space." &
+wait
+ls promo/video/keyframes
