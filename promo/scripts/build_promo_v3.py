@@ -69,7 +69,7 @@ def banner():
     ft, fb, fs = ImageFont.truetype(B.FONT_TITLE, 34), ImageFont.truetype(B.FONT_BODY, 32), ImageFont.truetype(B.FONT_BODY, 26)
     d.text((180, 62), "CityPaws 時光貓跡", font=ft, fill=GREEN + (255,))
     d.text((30 + w - 34, 66), "現在", font=fs, fill=(150, 130, 110, 255), anchor="ra")
-    d.text((180, 116), "附近 300 米有間百年老店「西港城」，跟 Lucky 去看看？", font=fb, fill=BROWN + (255,))
+    d.text((180, 116), "附近有間百年老店「西港城」，跟 Lucky 去看看？", font=fb, fill=BROWN + (255,))
     p = os.path.join(BUILD, "banner.png"); im.save(p); return p, im.size
 
 # ---------- 实拍片段（慢动作补帧，缓存） ----------
@@ -102,8 +102,8 @@ def scene(name, bg, scr=None, x=1420, y=150, t_in=0.4, chip_text=None, chip_pos=
     ease = lambda t0, D: f"(1-pow(max(0\\,1-(t-{t0})/{D})\\,3))"
     if scr:
         fr, mk = phone_assets()
-        ins += ["-i", scr, "-loop", "1", "-i", fr, "-loop", "1", "-i", mk]
-        s, f_, m = k, k + 1, k + 2; k += 3
+        n = ins.count("-i"); ins += ["-i", scr, "-loop", "1", "-i", fr, "-loop", "1", "-i", mk]
+        s, f_, m = n, n + 1, n + 2
         so = d - t_in - (fade_out or 0)
         fc += [f"[{m}:v]format=gray,crop={SW}:{SH}:{PAD + BEZ}:{PAD + BEZ},trim=0:60,setsar=1[mc]",
                f"[{s}:v]scale={SW}:{SH}:flags=lanczos,setsar=1,format=rgba[s0];[s0][mc]alphamerge[s1]",
@@ -118,15 +118,15 @@ def scene(name, bg, scr=None, x=1420, y=150, t_in=0.4, chip_text=None, chip_pos=
     if chip_text:
         p, (cw, ch) = chip(name, chip_text)
         cx, cy = chip_pos or (x + SW // 2 + BEZ - cw // 2, y + SH + 2 * BEZ + 8)
-        ins += ["-loop", "1", "-i", p]
-        fc += [f"[{k}:v]format=rgba,fade=in:st={t_in + 0.35:.2f}:d=0.4:alpha=1" + (f",fade=out:st={d - fade_out:.3f}:d={fade_out}:alpha=1" if fade_out else "") + f"[ch{k}]",
+        n = ins.count("-i"); ins += ["-loop", "1", "-i", p]
+        fc += [f"[{n}:v]format=rgba,fade=in:st={t_in + 0.35:.2f}:d=0.4:alpha=1" + (f",fade=out:st={d - fade_out:.3f}:d={fade_out}:alpha=1" if fade_out else "") + f"[ch{k}]",
                f"{cur}[ch{k}]overlay=x={cx}:y={cy}:shortest=1[v{k}x]"]
         cur = f"[v{k}x]"; k += 1
     if ban:
         p, (bw, bh) = banner(); a, b = ban
-        ins += ["-loop", "1", "-i", p]
+        n = ins.count("-i"); ins += ["-loop", "1", "-i", p]
         yexpr = f"if(lt(t\\,{b})\\,-{bh}+({bh}+20)*{ease(a, 0.55)}\\,20-({bh}+20)*(1-pow(max(0\\,1-(t-{b})/0.45)\\,2)))"
-        fc += [f"{cur}[{k}:v]overlay=x={(W - bw) // 2}:y='{yexpr}':shortest=1[v{k}b]"]
+        fc += [f"{cur}[{n}:v]overlay=x={(W - bw) // 2}:y='{yexpr}':shortest=1[v{k}b]"]
         cur = f"[v{k}b]"; k += 1
     fc.append(f"{cur}format=yuv420p[o]")
     ff(*ins, "-filter_complex", ";".join(fc), "-map", "[o]", "-t", f"{d:.3f}", "-r", str(FPS), *ENC, out)
@@ -136,9 +136,9 @@ def main():
     films = {
         # 走路（慢放）→ 用户自己的地图动画（导航），地图结尾定格，让小窗里的导航走完
         "walkmap": ([(0.0, 3.0, 0.6), (6.0, 11.9, 0.8)], 1.6),
-        "arch":    ([(12.0, 14.0, 0.75), (14.0, 17.0, 0.55)], 0.4),
+        "arch":    ([(12.0, 14.0, 0.75), (14.0, 16.3, 0.45)], 0.5),
         "photo":   ([(3.0, 6.0, 0.75)], 0.0),
-        "cafe":    ([(17.0, 21.0, 0.6)], 0.4),
+        "cafe":    ([(16.4, 21.0, 0.62)], 0.4),
         "book":    ([(21.0, 23.3, 0.5)], 0.8),
         "logo":    ([(23.3, 26.9, 1.0)], 0.8),
     }
