@@ -29,20 +29,9 @@ def ff(*a):
 
 # ---------- 静态图层 ----------
 def background():
+    """手机段落背景：用户提供的手绘街景底图（promo/user/bg-street.webp）。"""
     p = os.path.join(BUILD, "bg.png")
-    im = Image.new("RGB", (W, H), CREAM)
-    g = Image.new("L", (W, H), 0); d = ImageDraw.Draw(g)
-    d.ellipse((PX - 520, PY - 260, PX + SW + 520, PY + SH + 260), fill=255)
-    g = g.filter(ImageFilter.GaussianBlur(220))
-    warm = Image.new("RGB", (W, H), (247, 226, 180))
-    im = Image.composite(warm, im, g)
-    # 淡淡的猫爪印
-    d = ImageDraw.Draw(im, "RGBA")
-    for (x, y, s) in [(140, 860, 1.0), (260, 930, .8), (1720, 140, 1.1), (1820, 300, .8), (980, 120, .7), (1040, 980, .9)]:
-        c = (185, 74, 58, 26)
-        d.ellipse((x - 26 * s, y - 20 * s, x + 26 * s, y + 24 * s), fill=c)
-        for dx, dy in [(-30, -34), (-10, -48), (12, -48), (32, -34)]:
-            d.ellipse((x + dx * s - 9 * s, y + dy * s - 11 * s, x + dx * s + 9 * s, y + dy * s + 11 * s), fill=c)
+    im = Image.open(os.path.join(ROOT, "promo", "user", "bg-street.webp")).convert("RGB").resize((W, H), Image.LANCZOS)
     im.save(p); return p
 
 def phone_frame():
