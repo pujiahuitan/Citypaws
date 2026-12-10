@@ -24,3 +24,13 @@ python3 promo/scripts/fal_gen.py --name poster-01 \
 | 3. App 录屏 | 部署版（citypaws-rho.vercel.app，与分支 claude/adoring-goodall-wgsr2c 相同）本地运行后用 Playwright 逐帧录制 → `promo/video/screens/app-flow-raw.mp4`（时间点见 `app-flow-marks.json`） |
 | 4. 配乐（ElevenLabs Music） | `promo/scripts/fal_music.py` → `promo/video/audio/bgm.mp3` |
 | 5. 剪辑合成 | `python3 promo/scripts/build_promo.py`（字幕、手机样机、转场都在这里改） |
+
+## v2：3D 毛绒 Lucky 实景 + App 西港城录屏
+
+成片：`promo/video/CityPaws_promo_v2_3D_16x9.mp4`（1920×1080，约 68 秒，新配乐 `bgm_v2.mp3`）
+
+- 用户原片 `promo/user/宣传30s.mp4` → Topaz（Proteus，1.5×）超分为 `宣传30s_1080p.mp4`（`promo/scripts/fal_upscale.py`）
+- 录屏改走 西港城 路线（与实景一致）：`promo/video/screens/app-flow-westernmarket.mp4`。
+  录制时只在浏览器里把试玩路线第一站换成 西港城（套用理大的位置和手绘路线），仓库里的 App 代码没有改动。
+- 手机段落背景：`promo/user/bg-street.webp`
+- 剪辑：`python3 promo/scripts/build_promo_v2.py`（顺序、截取时间、倍速、字幕都在 `main()` 里）
