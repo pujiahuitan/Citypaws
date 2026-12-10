@@ -358,8 +358,46 @@ food_img = food_img_v6
 FOOD_POS = (945, 540, 430)
 POPS = [
     FoodPop(None, BOX["food"], [(31.0, "screen", 0), (31.8, FOOD_POS, -3), (35.2, FOOD_POS, -3), (35.8, "screen", 0)]),
-    Pop(photo_img, BOX["photo"], [(48.0, "screen", 0), (48.8, (960, 540, 600), 0), (49.4, (960, 540, 630), 0), (50.3, "screen", NOTE_PHOTO[3])], end_box=NOTE_BOX),
+    None,
 ]
+
+class PhotoFly:
+    """拍完的照片：从屏幕里拉出来 → 画面中央慢慢放大（不停顿）→ 一路飞进留言卡。
+    起点锁定在 48.0 那一刻的屏幕位置（v9 之前起点跟着手机走，手机换位时照片会跳一下）。"""
+    T0, T1, T2, T3 = 48.0, 48.75, 49.3, 50.1
+    def __init__(self): self.a0 = None
+    def draw(self, fr, t, scr):
+        if t < self.T0 or t > self.T3: return
+        bx = BOX["photo"]
+        if self.a0 is None:
+            x, y = css_pt(scr, bx[0], bx[1]); w = bx[2] * 2 * scr[2]; self.a0 = (x + w / 2, y + bx[3] * scr[2], w)
+        c1, c2 = (960, 540, 620), (960, 532, 650)
+        if t < self.T1: k = eo((t - self.T0) / (self.T1 - self.T0)); cx, cy, w = lerp(self.a0, c1, k); rot = 0
+        elif t < self.T2: k = (t - self.T1) / (self.T2 - self.T1); cx, cy, w = lerp(c1, c2, k); rot = 0      # 匀速慢推，不停住
+        else:
+            x, y = css_pt(scr, NOTE_BOX[0], NOTE_BOX[1]); w3 = NOTE_BOX[2] * 2 * scr[2]
+            a3 = (x + w3 / 2, y + NOTE_BOX[3] * scr[2], w3)
+            k = eio((t - self.T2) / (self.T3 - self.T2)); cx, cy, w = lerp(c2, a3, k); rot = NOTE_PHOTO[3] * k
+        c = PHOTO.resize((max(2, int(w)), max(2, int(w * PHOTO.height / PHOTO.width))), Image.LANCZOS)
+        if abs(rot) > 0.05: c = c.rotate(rot, resample=Image.BICUBIC, expand=True)
+        paste(fr, c, cx - c.width / 2, cy - c.height / 2)
+POPS[POPS.index(None)] = PhotoFly()
+
+import cv2
+_npm = None
+def note_fix(im, rt):
+    """留言卡录屏一开始照片已经贴好了；照片飞到之前先把屏幕里那张抹掉（inpaint），落下时正好接上，不会出现两张。"""
+    global _npm
+    if not (86.3 <= rt < 87.25): return im
+    if _npm is None:
+        cx, cy, w = NOTE_PHOTO[0] * 2, NOTE_PHOTO[1] * 2, NOTE_PHOTO[2] * 2; h = w * PHOTO.height / PHOTO.width
+        m = Image.new("L", im.size, 0); pts = []
+        for dx, dy in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
+            ax, ay = dx * (w / 2 + 10), dy * (h / 2 + 10); a = math.radians(NOTE_PHOTO[3])
+            pts.append((cx + ax * math.cos(a) + ay * math.sin(a), cy - ax * math.sin(a) + ay * math.cos(a)))
+        ImageDraw.Draw(m).polygon(pts, fill=255); _npm = np.array(m)
+    out = cv2.inpaint(np.array(im), _npm, 12, cv2.INPAINT_TELEA)
+    return Image.fromarray(out)
 
 # ---------------- 手指点击 ----------------
 class Cursor:
@@ -488,7 +526,7 @@ def food_fix(im, rt):
 
 class Mid:
     def __init__(self):
-        self.main = Track(RAW, MAIN, food_fix); self.wall = None
+        self.main = Track(RAW, MAIN, lambda im, rt: note_fix(food_fix(im, rt), rt)); self.wall = None
     def frame(self, t):
         fr = background(t)
         lay = keys_at(MAIN_KEYS, t); alpha = keys_at(ALPHA_KEYS, t)[0]
@@ -517,6 +555,22 @@ def src_frames(t0, t1):
         if len(b) < W * H * 3: break
         yield Image.frombytes("RGB", (W, H), b)
 
+def remove_qr(img):
+    """片尾去掉二维码卡片（含「扫码试玩 Demo」和卡片的柔光）：y≥806、x 1640–1905 的区域，
+    每一行用卡片左右两侧干净底色（x 1600–1630 / 1905–1919）线性插值填平，边缘羽化 8px；上方的星星装饰（y<806）保留。"""
+    a = np.array(img).astype(np.float32)
+    for y0, x0, x1 in [(798, 1678, 1905), (824, 1640, 1905)]:          # 卡片区域从 798 起；星星所在的左侧从 824 起，保住星星下尖
+        a = _fill_rows(a, y0, x0, x1)
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+def _fill_rows(a, y0, x0, x1):
+    Lc = a[y0:, 1560:1600].mean(1); Rc = a[y0:, 1905:1919].mean(1)
+    fx = np.linspace(0, 1, x1 - x0)[None, :, None]
+    fill = Lc[:, None, :] * (1 - fx) + Rc[:, None, :] * fx
+    wy = np.clip(np.arange(a.shape[0] - y0) / 4.0, 0, 1)[:, None, None]          # 上边羽化
+    wx = np.clip(np.minimum(np.arange(x1 - x0), np.arange(x1 - x0)[::-1]) / 8.0, 0, 1)[None, :, None]
+    w = np.minimum(wy, wx)
+    a[y0:, x0:x1] = a[y0:, x0:x1] * (1 - w) + fill * w
+    return a
 QB = (1716, 835, 1848, 967)            # 原片二维码模块范围 1720–1843 × 839–962，外留 4px
 def new_qr():
     """融进原片：同样的米色底 (242,234,217)、深棕模块 (66,53,36)、同样大小，高分辨率画再缩小 → 边缘柔和，不像贴上去的白块。"""
@@ -525,11 +579,9 @@ def new_qr():
     im = Image.new("RGB", (QB[2] - QB[0], QB[3] - QB[1]), (242, 234, 217)); im.paste(m, (4, 4)); return im
 
 def main(t_from=0.0, t_to=TOTAL, out=OUT):
-    QR = new_qr()
     w = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     intro = src_frames(0, INTRO_END + XF); outro = src_frames(SRC_OUTRO[0] - XF, SRC_OUTRO[1])
-    final = list(src_frames(SRC_OUTRO[1] - 0.4, SRC_OUTRO[1]))[-1].crop(QB).convert("L"); fdark = 255 - np.array(final, np.float32)
     mid = Mid(); li = lo = None
     for n in range(int(round(TOTAL * FPS))):
         t = n / FPS
@@ -542,9 +594,7 @@ def main(t_from=0.0, t_to=TOTAL, out=OUT):
             a = eo((t - INTRO_END) / XF, 2) if t > INTRO_END else 0
             img = li.convert("RGBA") if base is None or a <= 0 else Image.blend(li.convert("RGBA"), base, a)
         elif t >= MID_END_G - XF:
-            o = lo.copy(); cur = 255 - np.array(o.crop(QB).convert("L"), np.float32)
-            k = float(np.clip(cur.std() / (fdark.std() + 1e-3), 0, 1))
-            if k > 0.02: o.paste(Image.blend(o.crop(QB), QR, k), QB[:2])
+            o = remove_qr(lo)
             a = eo((t - (MID_END_G - XF)) / XF, 2)
             img = o.convert("RGBA") if base is None or a >= 1 else Image.blend(base, o.convert("RGBA"), a)
         else:
