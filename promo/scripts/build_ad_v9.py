@@ -517,12 +517,15 @@ def src_frames(t0, t1):
         if len(b) < W * H * 3: break
         yield Image.frombytes("RGB", (W, H), b)
 
+QB = (1716, 835, 1848, 967)            # 原片二维码模块范围 1720–1843 × 839–962，外留 4px
 def new_qr():
-    q = qrcode.QRCode(border=1, box_size=10); q.add_data(URL); q.make(fit=True)
-    return q.make_image(fill_color=(40, 32, 26), back_color=(255, 255, 255)).convert("RGB").resize((136, 136), Image.NEAREST)
+    """融进原片：同样的米色底 (242,234,217)、深棕模块 (66,53,36)、同样大小，高分辨率画再缩小 → 边缘柔和，不像贴上去的白块。"""
+    q = qrcode.QRCode(border=0, box_size=40); q.add_data(URL); q.make(fit=True)
+    m = q.make_image(fill_color=(66, 53, 36), back_color=(242, 234, 217)).convert("RGB").resize((124, 124), Image.LANCZOS)
+    im = Image.new("RGB", (QB[2] - QB[0], QB[3] - QB[1]), (242, 234, 217)); im.paste(m, (4, 4)); return im
 
 def main(t_from=0.0, t_to=TOTAL, out=OUT):
-    QR = new_qr(); QB = (1709, 832, 1845, 968)
+    QR = new_qr()
     w = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                           "-c:v", "libx264", "-crf", "15", "-preset", "medium", "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     intro = src_frames(0, INTRO_END + XF); outro = src_frames(SRC_OUTRO[0] - XF, SRC_OUTRO[1])
@@ -551,8 +554,14 @@ def main(t_from=0.0, t_to=TOTAL, out=OUT):
     w.stdin.close(); w.wait()
     if t_from == 0 and t_to >= TOTAL:                                     # 配乐：拍点对齐（见 BGM_OFF），结尾淡出
         tmp = out + ".tmp.mp4"; os.replace(out, tmp)
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-ss", f"{BGM_OFF}", "-i", BGM,
-                        "-filter_complex", f"[1:a]atrim=0:{TOTAL},asetpts=PTS-STARTPTS,afade=t=in:d=0.12,afade=t=out:st={TOTAL - 1.3}:d=1.3,volume=0.9[a]",
+        # v9 配乐 bgm-v9.mp3（120 BPM，更欢快、偏产品感）：文件 41.08 的重拍 = 解锁点击 38.0（偏移 3.08，拍点在 0.5 整数倍）；
+        # 视频 50.0 处往回接 6s（3 小节，同拍相位）把曲子延长到片尾，结尾乐句落在 ~76s
+        BGM9, OFF, JUMP, BACK = os.path.join(ROOT, "promo", "user", "bgm-v9.mp3"), 3.08, 50.0, 6.0
+        fc = (f"[1:a]atrim={OFF}:{OFF + JUMP + 0.05},asetpts=PTS-STARTPTS[a0];"
+              f"[2:a]atrim={OFF + JUMP - BACK}:{OFF + TOTAL - BACK + 0.5},asetpts=PTS-STARTPTS[a1];"
+              f"[a0][a1]acrossfade=d=0.05:c1=tri:c2=tri,atrim=0:{TOTAL},afade=t=in:d=0.05,afade=t=out:st={TOTAL - 1.0}:d=1.0,volume=1.0[a]")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", tmp, "-i", BGM9, "-i", BGM9,
+                        "-filter_complex", fc,
                         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
         os.remove(tmp)
     print(out)
