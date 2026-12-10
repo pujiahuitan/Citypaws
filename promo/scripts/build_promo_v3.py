@@ -18,6 +18,8 @@ B.BUILD = BUILD
 B.RAW = os.path.join(V, "screens", "app-flow-westernmarket.mp4")
 SRC = os.path.join(ROOT, "promo", "user", "宣传30s_1080p.mp4")
 BEEF = os.path.join(V, "screens", "beef-card-flip.mp4")
+WALL = os.path.join(V, "screens", "app-flow-wall.mp4")
+POLAROID = os.path.join(V, "clips", "photo-polaroid.mp4")
 ICON = os.path.join(ROOT, "assets", "food", "cards", "memo-cat-face.png")
 ENC = ["-c:v", "libx264", "-crf", "16", "-preset", "fast", "-pix_fmt", "yuv420p"]
 GREEN, BROWN = (47, 72, 52), (92, 62, 40)
@@ -132,42 +134,72 @@ def scene(name, bg, scr=None, x=1420, y=150, t_in=0.4, chip_text=None, chip_pos=
     ff(*ins, "-filter_complex", ";".join(fc), "-map", "[o]", "-t", f"{d:.3f}", "-r", str(FPS), *ENC, out)
     return out
 
+def wall_screen(name, parts):
+    """收集牆录屏（另一段录制：走完西港城后打开冰室・收集牆 → 地點圖鑑 → 美食圖鑑）。"""
+    old = B.RAW; B.RAW = WALL
+    try: return B.raw_cut(name, parts)
+    finally: B.RAW = old
+
+def rack_bg(name, clip, d):
+    """取一段实拍的最后一帧：先清楚，0.7 秒内虚化（像对焦拉到手机上），同时缓慢推近。"""
+    still = os.path.join(BUILD, f"still_{name}.png"); out = os.path.join(BUILD, f"rack_{name}.mp4")
+    ff("-sseof", "-0.1", "-i", clip, "-frames:v", "1", still)
+    ff("-loop", "1", "-t", f"{d}", "-i", still, "-loop", "1", "-t", f"{d}", "-i", still, "-filter_complex",
+       f"[1:v]gblur=sigma=26,eq=brightness=0.03[bl];[0:v][bl]xfade=transition=fade:duration=0.7:offset=0.1,"
+       f"scale={int(W*1.06)}:-1,zoompan=z='1+0.04*on/({d}*{FPS})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={W}x{H}:fps={FPS},format=yuv420p[o]",
+       "-map", "[o]", "-t", f"{d}", *ENC, out)
+    return out
+
+def photo_bg(clip):
+    """拿手机拍照的实拍 + 拍立得片段接成一段。"""
+    out = os.path.join(BUILD, "film_photo_pol.mp4")
+    ff("-i", clip, "-i", POLAROID, "-filter_complex", f"[0:v]fps={FPS},setsar=1[a];[1:v]fps={FPS},setsar=1[b];[a][b]concat=n=2:v=1:a=0[o]",
+       "-map", "[o]", *ENC, out)
+    return out
+
 def main():
     films = {
         # 走路（慢放）→ 用户自己的地图动画（导航），地图结尾定格，让小窗里的导航走完
-        "walkmap": ([(0.0, 3.0, 0.6), (6.0, 11.9, 0.8)], 1.6),
+        # 地图那段原片自带「地图变成西港城」的变形，不能补帧慢放（小猫会糊），保持原速
+        "walkmap2": ([(0.0, 3.0, 0.6), (6.0, 11.9, 1.0)], 2.8),
         "arch":    ([(12.0, 14.0, 0.75), (14.0, 16.3, 0.45)], 0.5),
-        "photo":   ([(3.0, 6.0, 0.75)], 0.0),
+        "photo2":  ([(3.0, 4.85, 0.75)], 0.0),   # 只要拿手机拍的部分，原片的拍立得换成冰室照片
         "cafe":    ([(16.4, 21.0, 0.62)], 0.4),
         "book":    ([(21.0, 23.3, 0.5)], 0.8),
-        "logo":    ([(23.3, 26.9, 1.0)], 0.8),
+        "logo2":   ([(23.3, 26.9, 1.0)], 1.6),
     }
     with ThreadPoolExecutor(4) as ex:
         fut = {k: ex.submit(film, k, p, h) for k, (p, h) in films.items()}
         F = {k: f.result() for k, f in fut.items()}
     segs = [
         # 01 走路时弹出提醒 → 点开 → 右侧小窗：发现新地方 → 导航 → 到达
-        scene("s1", F["walkmap"], screen("n1", [(26.0, 29.8, 1.0), (30.5, 47.5, 4.0), (48.0, 51.0, 1.0)]),
+        scene("s1", F["walkmap2"], screen("n1", [(26.0, 29.8, 1.0), (30.5, 47.5, 5.0), (48.0, 51.0, 1.0)]),
               x=1440, y=150, t_in=3.0, chip_text="附近老店提醒 · 一鍵導航", ban=(0.5, 3.0), fade_out=0.5),
         # 02 走进拱门、小巷：故事卡 → 牛肉治卡（正面→翻面→背面）
         scene("s2", F["arch"], screen("n2", [(58.5, 63.85, 2.0)], extra=BEEF),
               x=1440, y=150, t_in=0.3, chip_text="解鎖地點往事 · 收集美食卡", fade_out=0.4),
-        # 03 Lucky 自己拿手机拍照（实拍，不加窗口）
-        scene("s3", F["photo"], chip_text="與 Lucky 合照打卡", chip_pos=(80, 940), t_in=0.2),
+        # 03 Lucky 自己拿手机拍照（实拍）→ 拍立得：冰室里拍的 Lucky（make_photo.py）
+        scene("s3", photo_bg(F["photo2"]), chip_text="與 Lucky 合照打卡", chip_pos=(80, 940), t_in=0.2),
         # 04 冰室：留言板 → 写下留言 → 发布
         scene("s4", F["cafe"], screen("n4", [(76.0, 77.6, 1.0), (86.0, 96.4, 3.2), (98.5, 100.0, 1.0)]),
               x=180, y=150, t_in=0.4, chip_text="留言板 · 留下城市記憶", fade_out=0.4),
         # 05 看书：漫步日记
         scene("s5", F["book"], screen("n5", [(103.3, 105.0, 1.0), (105.0, 116.0, 2.4)]),
               x=1440, y=150, t_in=0.2, chip_text="生成今天的漫步日記", fade_out=0.4),
-        F["logo"],
+        # 06 收尾：书里的美食贴纸虚化，手机升起 → 冰室・收集牆 → 地點圖鑑 → 美食圖鑑
+        scene("s6", rack_bg("book", F["book"], 11.2), wall_screen("n6", [(0.0, 2.8, 1.0), (3.2, 6.8, 1.2), (7.0, 11.8, 1.15)]),
+              x=(W - SW) // 2 - BEZ, y=150, t_in=0.6, chip_text="冰室・收集牆 · 地點與美食圖鑑", fade_out=0.5),
+        F["logo2"],
     ]
-    X = 0.35   # 段与段之间只做短淡化
-    ds = [dur(s) for s in segs]; ins, fc, prev, off = [], [], "[0:v]", 0.0
+    # 实拍段之间直接切（原片本来就是这样剪的，叠化会出现两只猫重影）；只有进 Logo 用淡化
+    X = 0.5
+    ds = [dur(s) for s in segs]; ins, fc = [], []
     for s in segs: ins += ["-i", s]
-    for i in range(1, len(segs)):
-        off += ds[i - 1] - X
-        fc.append(f"{prev}[{i}:v]xfade=transition=fade:duration={X}:offset={off:.3f}[x{i}]"); prev = f"[x{i}]"
+    n = len(segs) - 1
+    for i in range(n + 1): fc.append(f"[{i}:v]fps={FPS},scale={W}:{H},format=yuv420p,setsar=1,settb=AVTB[n{i}]")
+    fc.append("".join(f"[n{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[body]")
+    off = sum(ds[:n]) - X
+    fc.append(f"[body][n{n}]xfade=transition=fade:duration={X}:offset={off:.3f}[xl]"); prev = "[xl]"
     total = off + ds[-1]
     silent = os.path.join(BUILD, "promo_v3_silent.mp4")
     ff(*ins, "-filter_complex", ";".join(fc) + f";{prev}fade=in:st=0:d=0.4,fade=out:st={total - 0.8:.3f}:d=0.8,format=yuv420p[o]",
